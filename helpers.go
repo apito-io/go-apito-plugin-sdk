@@ -584,6 +584,23 @@ func (b *RESTEndpointBuilder) WithResponseSchema(schema map[string]interface{}) 
 	return b
 }
 
+// WithAccess sets route access. Default is protected. "public" is an explicit callback.
+// A project_id query does not make a route public.
+func (b *RESTEndpointBuilder) WithAccess(access string) *RESTEndpointBuilder {
+	mode := RESTAccessProtected
+	if strings.EqualFold(strings.TrimSpace(access), RESTAccessPublic) {
+		mode = RESTAccessPublic
+	}
+	if b.endpoint.Schema == nil {
+		b.endpoint.Schema = map[string]interface{}{}
+	}
+	b.endpoint.Schema["_apito"] = map[string]interface{}{
+		"version": float64(RESTAccessSchemaVersion),
+		"access":  mode,
+	}
+	return b
+}
+
 // Build returns the constructed REST endpoint
 func (b *RESTEndpointBuilder) Build() RESTEndpoint {
 	return b.endpoint

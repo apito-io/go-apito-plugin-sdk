@@ -257,6 +257,12 @@ type GraphQLTypeDefinition struct {
 }
 
 // RESTEndpoint represents a REST API endpoint definition
+const (
+	RESTAccessProtected     = "protected"
+	RESTAccessPublic        = "public"
+	RESTAccessSchemaVersion = 1
+)
+
 type RESTEndpoint struct {
 	Method      string
 	Path        string
@@ -357,6 +363,15 @@ func (p *Plugin) RegisterMutations(mutations map[string]GraphQLField, resolvers 
 // RegisterRESTAPI registers a REST API endpoint
 func (p *Plugin) RegisterRESTAPI(endpoint RESTEndpoint, handler RESTHandlerFunc) {
 	endpoint.Handler = endpoint.Method + "_" + endpoint.Path
+	if endpoint.Schema == nil {
+		endpoint.Schema = map[string]interface{}{}
+	}
+	if _, ok := endpoint.Schema["_apito"]; !ok {
+		endpoint.Schema["_apito"] = map[string]interface{}{
+			"version": float64(RESTAccessSchemaVersion),
+			"access":  RESTAccessProtected,
+		}
+	}
 	p.restAPIs = append(p.restAPIs, endpoint)
 	p.restHandlers[endpoint.Handler] = handler
 	log.Printf("Plugin SDK: Registered REST API %s %s", endpoint.Method, endpoint.Path)
