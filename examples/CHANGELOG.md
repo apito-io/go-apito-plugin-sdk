@@ -93,7 +93,7 @@ This fixes the serialization issue where complex slice types in GraphQL errors c
 
 ```go
 // In your GraphQL resolver function:
-func (s *SuchokFunction) _changeEmployeePassword(ctx context.Context, userID, tenantID string, input map[string]interface{}) (interface{}, error) {
+func (s *ExampleFunction) _changeEmployeePassword(ctx context.Context, userID, tenantID string, input map[string]interface{}) (interface{}, error) {
     // Validate input
     if employeeID := sdk.GetStringArg(input, "employee_id"); employeeID == "" {
         return sdk.ReturnValidationError("Employee ID is required", "employee_id")
